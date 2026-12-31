@@ -29,12 +29,12 @@ the best chance of reaching the goal **without breaking the minimum**.
 
 The project builds up in three steps, each with an analysis notebook and an app page.
 
-### 1 · Asset risk ([notebook](notebooks/01_asset_risk_analysis.ipynb))
+### 1 · Asset risk ([notebook](notebook/01_asset_risk_analysis.ipynb))
 Monthly returns of 9 ETFs since 2007 (US / international / emerging stocks, Treasuries, gold, REITs):
 annualized return and volatility, Sharpe ratio, max drawdown, skewness and kurtosis (Jarque-Bera normality test),
 semideviation, historic / Gaussian / Cornish-Fisher VaR, CVaR, correlations, and a three-crisis comparison.
 
-### 2 · Growth portfolio ([notebook](notebooks/02_portfolio_construction.ipynb))
+### 2 · Growth portfolio ([notebook](notebook/02_portfolio_construction.ipynb))
 Seven weighting schemes, from *estimates nothing* to *forecasts returns*: equal weight, inverse volatility,
 risk parity, global minimum volatility, max diversification, minimum CVaR (solved as a linear programme)
 and max Sharpe. They're tested with a **walk-forward backtest** (weights chosen from past data only, yearly
@@ -43,7 +43,7 @@ rebalancing, weight drift, 0.1% trading costs), a **fair hindsight test** on the
 
 ![Growth portfolio comparison](images/portfolio.png)
 
-### 3 · Goal simulation ([notebook 03](notebooks/03_goal_simulation.ipynb), [notebook 04](notebooks/04_growth_portfolio_and_goal.ipynb))
+### 3 · Goal simulation ([notebook 03](notebook/03_goal_simulation.ipynb), [notebook 04](notebooks/04_growth_portfolio_and_goal.ipynb))
 - **Growth portfolio (PSP):** block bootstrap of the chosen strategy's real out-of-sample returns (keeps real crashes
   and fat tails), rescaled to a conservative 7% average return. A GBM (bell-curve) alternative is also included.
 - **Goal-hedging portfolio (GHP):** a zero-coupon bond maturing on the goal date, priced under the **CIR**
