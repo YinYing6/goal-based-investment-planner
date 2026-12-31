@@ -8,8 +8,8 @@ the best chance of reaching the goal **without breaking the minimum**.
 
 **🔗 Live demo: [https://yying-goal-based-investment-planner.streamlit.app/goal_planner](https://yying-goal-based-investment-planner.streamlit.app/goal_planner)**
 
-![Goal planner](images/planner.png)
-
+![Goal planner](images/planner-1.png)
+![Goal planner](images/planner-2.png)
 ---
 
 ## Key findings
