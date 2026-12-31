@@ -1,6 +1,8 @@
 """
 Loading price data and turning it into monthly returns.
 """
+import os
+import threading
 import time
 from pathlib import Path
 
@@ -10,19 +12,28 @@ import pandas as pd
 from src.config import DATA_DIR, START_DATE, UNIVERSE
 
 
+def _read_cache(cache: Path, tickers):
+    """Saved prices, or None if the file is missing, corrupted, or lacks some tickers."""
+    try:
+        prices = pd.read_csv(cache, index_col=0, parse_dates=True)
+    except Exception:                 # corrupted file (e.g. two writers at once) -> ignore it
+        return None
+    return prices if set(tickers).issubset(prices.columns) else None
+
+
 def download_prices(tickers=None, start=START_DATE, end=None, refresh=False) -> pd.DataFrame:
     """
     Daily adjusted close prices (dividends included) from Yahoo Finance.
-    Cached to data/prices.csv so we don't re-download every time.
+    Cached to data/prices.csv (re-downloaded once a day) so we don't download on every page load.
     """
     tickers = list(tickers or UNIVERSE.keys())
     cache = Path(DATA_DIR) / "prices.csv"
 
-    fresh = cache.exists() and (time.time() - cache.stat().st_mtime) < 24 * 3600   # re-download once a day
+    fresh = cache.exists() and (time.time() - cache.stat().st_mtime) < 24 * 3600
     if fresh and not refresh:
-        prices = pd.read_csv(cache, index_col=0, parse_dates=True)
-        if set(tickers).issubset(prices.columns):
-            return prices[tickers].loc[start:end]
+        cached = _read_cache(cache, tickers)
+        if cached is not None:
+            return cached[tickers].loc[start:end]
 
     try:
         import yfinance as yf  # imported here so the rest of the project works without it
@@ -32,14 +43,16 @@ def download_prices(tickers=None, start=START_DATE, end=None, refresh=False) -> 
         if prices.empty:
             raise ValueError("Yahoo Finance returned no data")
     except Exception:
-        if cache.exists():                                   # offline or blocked: use the last saved prices
-            old = pd.read_csv(cache, index_col=0, parse_dates=True)
-            if set(tickers).issubset(old.columns):
-                return old[tickers].loc[start:end]
+        cached = _read_cache(cache, tickers) if cache.exists() else None
+        if cached is not None:        # offline or blocked: use the last good saved prices
+            return cached[tickers].loc[start:end]
         raise
 
+    # Atomic save: write a temporary file, then swap it in, so a half-written file is never read
     cache.parent.mkdir(parents=True, exist_ok=True)
-    prices.to_csv(cache)
+    tmp = cache.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+    prices.to_csv(tmp)
+    os.replace(tmp, cache)
     return prices
 
 
