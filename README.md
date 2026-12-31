@@ -6,7 +6,7 @@ An interactive planner that takes a savings goal (e.g. *RM100k today → RM180k 
 simulates **5,000 possible futures** for markets and interest rates, and recommends the investment strategy with
 the best chance of reaching the goal **without breaking the minimum**.
 
-**🔗 Live demo: [YOUR-APP.streamlit.app](https://YOUR-APP.streamlit.app)**
+**🔗 Live demo: [https://yying-goal-based-investment-planner.streamlit.app/goal_planner](https://yying-goal-based-investment-planner.streamlit.app/goal_planner)**
 
 ![Goal planner](images/planner.png)
 
